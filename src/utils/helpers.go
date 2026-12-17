@@ -27,3 +27,8 @@ func UnsetEnv(key string) error {
 	}
 	return nil
 }
+
+func CreateUserToken(userID uint) string {
+	// Implement the logic to create a user token based on the user ID
+	return ""
+}
