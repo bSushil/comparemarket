@@ -17,7 +17,24 @@ func NewUserService(userRepository user_repositories.UserRepositoryInterface) *U
 }
 
 func (s *UserService) CreateUser(user *utils.UserRequestDetail) (*user_models.User, error) {
-	return s.userRepository.CreateUser(user)
+	theUser := &utils.UserRequestDetail{
+		Name:     user.Name,
+		Email:    user.Email,
+		Password: user.Password,
+	}
+	theUser.Status = "active"                                // Set the default status to "active"
+	thePassword, err := utils.HashPassword(theUser.Password) // Hash the password before storing it
+	if err != nil {
+		return nil, utils.ErrFailedToGeneratePasswordHash
+	}
+	theUser.Password = thePassword
+	result, err := s.userRepository.CreateUser(theUser)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return result, nil
 }
 
 func (s *UserService) GetUserByID(id uint) (*user_models.User, error) {

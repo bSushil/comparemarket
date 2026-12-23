@@ -6,6 +6,9 @@ import (
 	"os"
 
 	"github.com/bSushil/comparemarket/src/config"
+	"github.com/bSushil/comparemarket/src/routes"
+	"github.com/bSushil/comparemarket/src/utils"
+	"github.com/bSushil/comparemarket/src/validation"
 	"github.com/joho/godotenv"
 )
 
@@ -27,8 +30,18 @@ func init() {
 		Db:     dbConn,
 	}
 
-	if err := app.Mount(); err != nil {
-		log.Fatalf("Error starting server: %v", err)
+	config.SetDB(dbConn) //set the global database connection instance
+
+	r := app.Mount()
+	routes.InitRoutes(r)
+	validation.RegisterValidators()
+
+	port := utils.GetEnv("PORT", "8080")
+	if port == "" {
+		port = "8080"
+	}
+
+	if err := r.Run(":" + port); err != nil {
 		slog.Error("Error starting server", "error", err)
 		os.Exit(1)
 	}

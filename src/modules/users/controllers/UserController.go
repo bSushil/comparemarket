@@ -3,6 +3,7 @@ package user_controllers
 import (
 	user_services "github.com/bSushil/comparemarket/src/modules/users/services"
 	"github.com/bSushil/comparemarket/src/utils"
+	"github.com/bSushil/comparemarket/src/validation"
 	"github.com/gin-gonic/gin"
 )
 
@@ -11,9 +12,9 @@ type handler struct {
 }
 
 type UserCreateRequest struct {
-	Name     string `json:"name" binding:"required, alphaspace"`
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required"`
+	Name     string `json:"name" binding:"required,alphaspace"`
+	Password string `json:"password" binding:"required,strong_password,min=8,max=72"`
+	Email    string `json:"email" binding:"required,email,unique_user_email"`
 }
 
 type UserLoginRequest struct {
@@ -32,9 +33,7 @@ func (h *handler) CreateUser(c *gin.Context) {
 	var requestBody UserCreateRequest
 
 	if err := c.ShouldBindJSON(&requestBody); err != nil {
-		c.AbortWithStatusJSON(400, gin.H{
-			"error": "Invalid request body",
-		})
+		validation.ShowValidationErrors(err, c)
 		return
 	}
 
@@ -54,7 +53,7 @@ func (h *handler) CreateUser(c *gin.Context) {
 	userDetail, err := h.service.CreateUser(user)
 	if err != nil {
 		c.AbortWithStatusJSON(500, gin.H{
-			"error": "Failed to create user",
+			"error": err.Error(),
 		})
 		return
 	}

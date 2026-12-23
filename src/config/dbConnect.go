@@ -43,11 +43,56 @@ func InitDB(logger *slog.Logger) (*gorm.DB, AppConfig) {
 
 	dbConn, err := gorm.Open(mysql.Open(cfg.dbConfig.dsn), nil)
 	if err != nil {
-		log.Fatalf("Error connecting to database: %v", err)
 		logger.Error("Error connecting to database", "error", err)
 	}
 	logger.Info("Connected to database", "dsn", cfg.dbConfig.dsn)
 	return dbConn, cfg
+}
+
+func GetDB() *gorm.DB {
+	if DB == nil {
+		slog.Error("Database connection is not initialized")
+	}
+	return DB.DB
+}
+
+// SetDB sets the global database connection instance
+func SetDB(db *gorm.DB) {
+	DB = &DBInstance{DB: db}
+}
+
+// CloseDB closes the database connection
+func CloseDB() {
+	if DB != nil && DB.DB != nil {
+		sqlDB, err := DB.DB.DB()
+		if err != nil {
+			slog.Error("Error getting sql.DB from gorm.DB", "error", err)
+			return
+		}
+		err = sqlDB.Close()
+		if err != nil {
+			slog.Error("Error closing database connection", "error", err)
+		}
+	}
+}
+
+// MigrateDB performs database migrations using Goose
+func MigrateDB() error {
+	gooseDriver := os.Getenv("GOOSE_DRIVER")
+	gooseDBString := os.Getenv("GOOSE_DBSTRING")
+	gooseMigrationDir := os.Getenv("GOOSE_MIGRATION_DIR")
+
+	if gooseDriver == "" || gooseDBString == "" || gooseMigrationDir == "" {
+		return nil // Skip migration if any of the required environment variables are missing
+	}
+
+	err := utils.RunGooseMigrations(gooseDriver, gooseDBString, gooseMigrationDir)
+	if err != nil {
+		slog.Error("Error running Goose migrations", "error", err)
+		return err
+	}
+	slog.Info("Database migrations completed successfully")
+	return nil
 }
 
 // Paginate provides a reusable GORM scope for offset-based pagination
