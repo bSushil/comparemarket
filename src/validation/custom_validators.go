@@ -16,7 +16,7 @@ var UniqueUserEmail validator.Func = func(fl validator.FieldLevel) bool {
 	userRepository := user_repositories.NewUserRepository()
 	userService := user_services.NewUserService(userRepository)
 	_, err := userService.GetUserByEmail(emailField)
-	if err != nil {
+	if err == nil {
 		return false // Email already exists
 	}
 

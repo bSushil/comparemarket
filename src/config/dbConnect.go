@@ -28,16 +28,12 @@ func InitDB(logger *slog.Logger) (*gorm.DB, AppConfig) {
 	dbPassword := utils.GetEnv("DB_PASSWORD", "gandaki007")
 	dbName := utils.GetEnv("DB_NAME", "coalition")
 	dbHost := utils.GetEnv("DB_HOST", "localhost")
-
-	// Set the environment variables for the database connection
-	os.Setenv("GOOSE_DRIVER", "mysql")
-	os.Setenv("GOOSE_DBSTRING", dbUser+":"+dbPassword+"@tcp("+dbHost+":"+strconv.Itoa(dbPort)+")/"+dbName)
-	os.Setenv("GOOSE_MIGRATION_DIR", "/mnt/200GB/projects/comparemarket/database/migrations")
+	gooseDBString := utils.GetEnv("GOOSE_DBSTRING", dbUser+":"+dbPassword+"@tcp("+dbHost+":"+strconv.Itoa(dbPort)+")/"+dbName+"?charset=utf8mb4&parseTime=true&loc=Local")
 
 	cfg := AppConfig{
 		Addr: "localhost:8080",
 		dbConfig: dbConfig{
-			dsn: utils.GetEnv("GOOSE_DBSTRING", "root:gandaki007@tcp(localhost:6606)/coalition"),
+			dsn: gooseDBString,
 		},
 	}
 
