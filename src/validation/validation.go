@@ -21,9 +21,21 @@ func formatValidationError(fe validator.FieldError) string {
 		return "The " + fe.Field() + " must be at most " + fe.Param() + " characters."
 	case "unique_user_email":
 		return "The " + fe.Field() + " must be unique "
+	case "strong_password":
+		return showPassowrdValidationError(fe)
 	default:
 		return "The " + fe.Field() + " is invalid on rule '" + fe.Tag() + "'."
 	}
+}
+
+func showPassowrdValidationError(fe validator.FieldError) string {
+	fieldValue := fe.Value().(string)
+	err := ValidatePassword(fieldValue)
+	if err != nil {
+		return "The " + fe.Field() + " is invalid: " + err.Error()
+	}
+
+	return "The " + fe.Field() + " is invalid."
 }
 
 func ShowValidationErrors(err error, c *gin.Context) {
